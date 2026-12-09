@@ -1,0 +1,55 @@
+REPO CLEAN PROTOCOL: AUDIT CHECKLIST
+Run these commands in order for every repository under audit.
+Substitute <owner> and <repo>. Log every result with a timestamp.
+
+--- IDENTITY SCAN (metadata; no clone required) ---
+  gh api "repos/<owner>/<repo>/commits?per_page=100" --paginate
+    -> collect .commit.author.email AND .commit.committer.email
+  DIRTY if: more than one unique identity, or any non noreply address.
+
+--- NAME SCAN ---
+  DIRTY if name contains "-" or "_" separators, or any word segment
+  starts with a lowercase letter. Required: PascalCase, no separators.
+
+--- CONTENT SCAN (working tree) ---
+  grep for: ghp_/gho_/sk- prefixes, AKIA ids, BEGIN PRIVATE KEY,
+  password=, real email regex, C:\Users\<name>, /home/<name>,
+  192.168.x.x, 10.x.x.x, MAC address patterns, SSIDs.
+
+--- HISTORY CONTENT SCAN (includes deleted files) ---
+  git clone --bare <url> scan.git
+  git -C scan.git cat-file --batch-all-objects --batch-check
+  iterate blobs and scan each with the same patterns.
+
+--- CONTAINMENT (if public and dirty) ---
+  gh api -X PATCH repos/<owner>/<repo> --input body {"private":true}
+  FIRST. Before anything else.
+
+--- ARCHIVE ---
+  gh api -X PATCH repos/<owner>/<repo> --input {"name":"DirtyRepoArchive<Name><YYYYMMDD>"}
+  gh api -X PATCH repos/<owner>/<owner>/DirtyRepoArchive<Name><YYYYMMDD> --input {"archived":true}
+
+--- CLEAN COPY ---
+  copy working tree, exclude __pycache__ node_modules dist .git
+  remediate content dirt, rotate any real secret
+  git init -b main
+  git config user.name  <approved-owner>
+  git config user.email <id>+<login>@users.noreply.github.com
+  git add -A ; conventional commit documenting why history was rebuilt
+  run the test suite
+
+--- REPUBLISH ---
+  gh repo create <owner>/<PascalCaseName> --private
+  gh api -X PUT repos/<owner>/<PascalCaseName>/actions/permissions
+      --input {"enabled":false}          (JSON body, never -f)
+  git push --porcelain "--force-with-lease=refs/heads/main:" <url> <sha>:refs/heads/main
+  VERIFY: gh api repos/<owner>/<PascalCaseName>/commits/main --jq .sha == planned sha
+  VERIFY: every remote commit author and committer is the noreply identity
+  VERIFY: private flag matches intent, then flip to public if intended
+
+--- RECEIPT ---
+  record: repo, planned sha, pushed sha, date, archive name, findings, tester
+
+--- POST CHECK ---
+  old repo redirects exist, archive private+archived, no GitHub authored
+  merge commits introduced (they stamp the profile email).

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepoCleanProtocol: Dirty Repo Cleanup Guide</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; max-width: 1040px; margin: 0 auto; padding: 16px 24px 64px; line-height: 1.55; }
+  body { background: #fafafa; color: #1a1a2e; }
+  @media (prefers-color-scheme: dark) { body { background: #14141f; color: #e4e4ef; } }
+  h1 { font-size: 1.7rem; margin: 0.4em 0 0.2em; }
+  h2 { border-bottom: 2px solid currentColor; padding-bottom: 4px; margin-top: 1.6em; opacity: .9; }
+  code, pre { font-family: ui-monospace, Consolas, monospace; font-size: .88em; }
+  pre { padding: 10px 14px; border-radius: 8px; overflow-x: auto; background: #ececf3; }
+  @media (prefers-color-scheme: dark) { pre { background: #23232f; } }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+  th, td { border: 1px solid #bbb; padding: 6px 10px; text-align: left; vertical-align: top; }
+  @media (prefers-color-scheme: dark) { th, td { border-color: #444; } }
+  th { background: rgba(128,128,160,.15); }
+  .summary { border: 2px solid currentColor; border-radius: 10px; padding: 12px 18px; margin: 14px 0; }
+  .step-num { display: inline-block; min-width: 1.7em; font-weight: 700; }
+  .warn { font-weight: 600; }
+  svg { max-width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<h1>RepoCleanProtocol</h1>
+<p><em>Detect, contain, archive, and republish contaminated Git repositories, without asking, without deleting anything.</em></p>
+
+<div class="summary">
+<b>Plain language summary.</b> When a Git repository is found "dirty", meaning the commit history exposes a real email address, more than one contributor identity, secrets or personal data in its files or history, or its name breaks the naming rules, this protocol fixes it in five verified steps: (1) make the repo private immediately so exposure stops, (2) rename it to a private archive so the evidence is kept forever, (3) build a sanitized copy with a fresh history under one approved identity, (4) publish it under a compliant PascalCase name with Actions off and a push that can never overwrite an existing branch, and (5) verify the result and write a receipt. Old histories are never deleted and never simply force-pushed away, because force-pushing does not actually remove old commits from GitHub.
+</div>
+
+<h2>The five steps</h2>
+<svg viewBox="0 0 1000 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five step flow: detect, contain, archive, rebuild, republish">
+  <g font-family="system-ui" font-size="15" text-anchor="middle">
+    <rect x="10"  y="40" width="170" height="60" rx="10" fill="#7c5cff" opacity="0.18"/><text x="95"  y="65" font-weight="700">1 DETECT</text><text x="95" y="87" font-size="12">scan identities,</text><text x="95" y="103" font-size="12">content, name</text>
+    <rect x="215" y="40" width="170" height="60" rx="10" fill="#e5484d" opacity="0.18"/><text x="300" y="65" font-weight="700">2 CONTAIN</text><text x="300" y="87" font-size="12">make private first,</text><text x="300" y="103" font-size="12">stop exposure now</text>
+    <rect x="420" y="40" width="170" height="60" rx="10" fill="#f5a623" opacity="0.20"/><text x="505" y="65" font-weight="700">3 ARCHIVE</text><text x="505" y="87" font-size="12">rename + archived,</text><text x="505" y="103" font-size="12">nothing deleted</text>
+    <rect x="625" y="40" width="170" height="60" rx="10" fill="#2bb3a3" opacity="0.20"/><text x="710" y="65" font-weight="700">4 REBUILD</text><text x="710" y="87" font-size="12">sanitize, fresh history,</text><text x="710" y="103" font-size="12">one identity, tests pass</text>
+    <rect x="830" y="40" width="160" height="60" rx="10" fill="#3b82f6" opacity="0.20"/><text x="910" y="65" font-weight="700">5 REPUBLISH</text><text x="910" y="87" font-size="12">lease push, verify,</text><text x="910" y="103" font-size="12">write receipt</text>
+    <g stroke="currentColor" opacity="0.5" fill="none" stroke-width="2"><path d="M180 70 H215 M385 70 H420 M590 70 H625 M795 70 H830"/><path d="M209 64 L215 70 L209 76 M414 64 L420 70 L414 76 M619 64 L625 70 L619 76 M824 64 L830 70 L824 76"/></g>
+  </g>
+</svg>
+
+<h2>1. What counts as dirty</h2>
+<table>
+<tr><th>Class</th><th>Test</th><th>Examples</th></tr>
+<tr><td>Identity violation</td><td>More than one author/committer identity in <code>git log</code>, or the one identity is not an approved noreply address</td><td>A real <code>@gmail.com</code> in a merge commit</td></tr>
+<tr><td>Content violation</td><td>Secrets or PII in any file, in any commit, including deleted ones</td><td>API tokens, private keys, street addresses, MACs, home directory paths</td></tr>
+<tr><td>Name violation</td><td>Hyphen or separator in the repo name, or a lowercase word segment</td><td><code>Resume-Lab</code> should be <code>ResumeLab</code></td></tr>
+</table>
+
+<h2>2. Containment comes first</h2>
+<p class="warn">If the dirty repo is public, make it private immediately. A real email in a public commit is an active exposure; every minute of delay is a minute it is reachable. Containment is one API call and is fully reversible later.</p>
+
+<h2>3. Why force-push is not the fix</h2>
+<p>Force-pushing rewritten history does not remove the old commits from GitHub. They stay reachable by SHA indefinitely. The reliable remedies are: make it private (cut access), keep a preserved archive (the evidence), and publish a fresh-history copy (the clean result). Deleting a repository is the only other true removal, and it destroys evidence, so the archive step exists so deletion is never required.</p>
+
+<h2>4. The push that cannot overwrite</h2>
+<pre>git push --porcelain "--force-with-lease=refs/heads/main:" &lt;url&gt; &lt;sha&gt;:refs/heads/main</pre>
+<p>An empty expected value in the lease means the destination branch must not already exist, so a second run can never clobber someone else's branch, and a race can never destroy a just-pushed main.</p>
+
+<h2>5. Pitfalls collected from real cleanups</h2>
+<table>
+<tr><th>Pitfall</th><th>What happens</th><th>Fix</th></tr>
+<tr><td><code>gh pr merge --merge</code> on an identity sensitive repo</td><td>GitHub authors the merge commit with the account's profile email, a real address</td><td>Push linear commits; verify committer email before any GitHub authored merge</td></tr>
+<tr><td><code>-c safe.directory=*</code> on the command line</td><td>Git ignores it; on exFAT/FAT drives every operation fails with "dubious ownership" once global config is disabled</td><td>Supply a minimal global config file containing only the safe.directory setting</td></tr>
+<tr><td><code>gh api -f enabled=false</code></td><td>The value arrives as the string "false" and GitHub returns 422</td><td>Send a real JSON body via <code>--input</code></td></tr>
+<tr><td>Trusting a force-push to erase history</td><td>Old commits remain reachable by SHA forever</td><td>Private + archive + fresh republication</td></tr>
+</table>
+
+<h2>6. Verification checklist</h2>
+<table>
+<tr><th>Check</th><th>Command / method</th><th>Pass condition</th></tr>
+<tr><td>Remote HEAD matches plan</td><td><code>gh api repos/&lt;owner&gt;/&lt;repo&gt;/commits/main --jq .sha</code></td><td>Equals the planned SHA</td></tr>
+<tr><td>Single identity on remote</td><td>List all remote commit authors and committers</td><td>Exactly one, the approved noreply identity</td></tr>
+<tr><td>Visibility correct</td><td><code>gh api repos/&lt;owner&gt;/&lt;repo&gt; --jq .private</code></td><td>Matches intent (private first, public only after all checks pass)</td></tr>
+<tr><td>Actions disabled</td><td><code>gh api repos/&lt;owner&gt;/&lt;repo&gt;/actions/permissions --jq .enabled</code></td><td>false</td></tr>
+<tr><td>Archive preserved</td><td><code>gh api repos/&lt;owner&gt;/&lt;archive&gt;</code></td><td>private=true, archived=true</td></tr>
+</table>
+
+<h2>7. Using this protocol from any harness</h2>
+<p>The whole protocol is <code>SKILL.md</code>, plain text with standard git and GitHub CLI commands. Drop it into a Claude Code skill folder, a Command Core project skill path, Kiro Crew's skill directory, or paste it into any agent's instructions. The audit command list is in <code>docs/AuditChecklist.txt</code>.</p>
+
+<p style="opacity:.6;font-size:.85em">RepoCleanProtocol, offline self-contained guide, no external scripts, fonts, or images.</p>
+</body>
+</html>
