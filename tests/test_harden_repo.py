@@ -23,10 +23,14 @@ class FakeApi:
         self.pvr = state.get("pvr", False)
         self.actions = state.get("actions", True)
         self.collaborators = state.get("collaborators", [{"login": "owner-login"}])
+        self.refuse_security = state.get("refuse_security", False)
+        self.no_pvr = state.get("no_pvr", False)
         self.calls = []
 
     def __call__(self, method, path, body=None):
         self.calls.append((method, path, body))
+        if self.no_pvr and path.endswith("/private-vulnerability-reporting"):
+            raise Harden_Repo.ApiError(f"{method} {path} failed: Not Found (HTTP 404)")
         if method == "GET" and path.endswith("/private-vulnerability-reporting"):
             return {"enabled": self.pvr}
         if method == "GET" and path.endswith("/actions/permissions"):
@@ -36,6 +40,8 @@ class FakeApi:
         if method == "GET":
             return self.repo
         if method == "PATCH":
+            if self.refuse_security and "security_and_analysis" in body:
+                raise Harden_Repo.ApiError("PATCH failed: Secret scanning is not available for this repository. (HTTP 422)")
             for key, value in body.items():
                 if key == "security_and_analysis":
                     for feature, setting in value.items():
@@ -73,7 +79,11 @@ def test_03_apply_fixes_failing_settings_with_json_bodies_and_rechecks():
     api = FakeApi()
     results = Harden_Repo.apply("owner-login", "Repo", api)
     assert all(c.ok for c in results if c.enforced), [c for c in results if not c.ok]
-    patch = next(body for method, _, body in api.calls if method == "PATCH")
+    patch = {"security_and_analysis": {}}
+    for method, _, body in api.calls:
+        if method == "PATCH":
+            patch["security_and_analysis"].update(body.get("security_and_analysis", {}))
+            patch.update({k: v for k, v in body.items() if k != "security_and_analysis"})
     assert patch["has_wiki"] is False and patch["has_projects"] is False
     assert patch["security_and_analysis"]["secret_scanning"] == {"status": "enabled"}
     assert ("PUT", "repos/owner-login/Repo/actions/permissions", {"enabled": False}) in api.calls
@@ -109,3 +119,33 @@ def test_07_cli_exit_codes(monkeypatch, capsys):
     monkeypatch.setattr(Harden_Repo, "gh_api", FakeApi())
     assert Harden_Repo.main(["owner-login/Repo", "--apply"]) == 0
     assert Harden_Repo.main(["not-a-slug"]) == 2
+
+
+def test_08_a_private_repository_does_not_have_to_pass_the_secret_scanning_checks():
+    # Secret scanning is a free feature only for public repositories. Before publication it cannot be on.
+    api = FakeApi(repo={"visibility": "private"}, refuse_security=True)
+    checks = by_name(Harden_Repo.apply("owner-login", "Repo", api, expect_visibility="private"))
+    assert not checks["secret_scanning"].enforced and not checks["push_protection"].enforced
+    # The other settings are still applied, even though the security call was refused.
+    assert checks["wiki_off"].ok and checks["projects_off"].ok and checks["actions_off"].ok
+    assert not checks["private_vulnerability_reporting"].enforced
+
+
+def test_09_a_refused_setting_on_a_public_repository_fails_but_does_not_stop_the_others(monkeypatch, capsys):
+    api = FakeApi(refuse_security=True)
+    checks = by_name(Harden_Repo.apply("owner-login", "Repo", api, expect_visibility="public"))
+    assert checks["secret_scanning"].enforced and not checks["secret_scanning"].ok
+    assert checks["wiki_off"].ok and checks["actions_off"].ok
+    monkeypatch.setattr(Harden_Repo, "gh_api", FakeApi(refuse_security=True))
+    assert Harden_Repo.main(["owner-login/Repo", "--apply", "--expect-visibility", "public"]) == 1
+    monkeypatch.setattr(Harden_Repo, "gh_api", FakeApi(repo={"visibility": "private"}, refuse_security=True))
+    assert Harden_Repo.main(["owner-login/Repo", "--apply", "--expect-visibility", "private"]) == 0
+    out = capsys.readouterr().out
+    assert "skip\tsecret_scanning" in out and "FAIL\twiki_off" not in out
+
+
+def test_10_private_vulnerability_reporting_is_only_enforced_on_a_public_repository():
+    private = by_name(Harden_Repo.apply("owner-login", "Repo", FakeApi(repo={"visibility": "private"}, refuse_security=True, no_pvr=True)))
+    assert not private["private_vulnerability_reporting"].enforced
+    public = by_name(Harden_Repo.apply("owner-login", "Repo", FakeApi(no_pvr=True)))
+    assert public["private_vulnerability_reporting"].enforced and not public["private_vulnerability_reporting"].ok

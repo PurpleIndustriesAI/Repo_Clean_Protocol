@@ -4,6 +4,9 @@
 Enforced (a failure makes the exit code 1):
   secret scanning on, push protection on, private vulnerability reporting on,
   wiki off, projects off, GitHub Actions off, no forks, the owner is the only collaborator.
+Secret scanning, push protection and private vulnerability reporting are free only for public
+repositories, so on a private repository they are reported but not enforced. Run the tool again
+after the repository is public.
 Asserted only, never changed: visibility (use --expect-visibility).
 
 Without --apply nothing is changed. A change is sent as a JSON body through `gh api --input -`
@@ -69,10 +72,11 @@ def check(owner: str, name: str, api: Callable = None, expect_visibility: str | 
         collaborators = [c.get("login", "") for c in api("GET", f"{base}/collaborators")]
     except ApiError:
         collaborators = None
+    public = repo.get("visibility") == "public"
     rows = [
-        Check("secret_scanning", "enabled", _status(repo, "secret_scanning"), _status(repo, "secret_scanning") == "enabled"),
-        Check("push_protection", "enabled", _status(repo, "secret_scanning_push_protection"), _status(repo, "secret_scanning_push_protection") == "enabled"),
-        Check("private_vulnerability_reporting", "on", str(pvr), pvr is True),
+        Check("secret_scanning", "enabled", _status(repo, "secret_scanning"), _status(repo, "secret_scanning") == "enabled", public),
+        Check("push_protection", "enabled", _status(repo, "secret_scanning_push_protection"), _status(repo, "secret_scanning_push_protection") == "enabled", public),
+        Check("private_vulnerability_reporting", "on", str(pvr), pvr is True, public),
         Check("wiki_off", "off", str(repo.get("has_wiki")), repo.get("has_wiki") is False),
         Check("projects_off", "off", str(repo.get("has_projects")), repo.get("has_projects") is False),
         Check("actions_off", "off", str(actions), actions is False),
@@ -89,25 +93,27 @@ def apply(owner: str, name: str, api: Callable = None, expect_visibility: str | 
     """Fix what can be fixed, then check again. Visibility, forks and collaborators are never changed."""
     api = api or gh_api
     base = f"repos/{owner}/{name}"
-    failing = {c.name for c in check(owner, name, api, expect_visibility) if not c.ok}
-    patch: dict = {}
-    analysis = {}
-    if "secret_scanning" in failing:
-        analysis["secret_scanning"] = {"status": "enabled"}
-    if "push_protection" in failing:
-        analysis["secret_scanning_push_protection"] = {"status": "enabled"}
-    if analysis:
-        patch["security_and_analysis"] = analysis
-    if "wiki_off" in failing:
-        patch["has_wiki"] = False
-    if "projects_off" in failing:
-        patch["has_projects"] = False
-    if patch:
-        api("PATCH", base, patch)
-    if "private_vulnerability_reporting" in failing:
-        api("PUT", f"{base}/private-vulnerability-reporting")
+    failing = {c.name: c for c in check(owner, name, api, expect_visibility) if not c.ok}
+    # Each change is its own call: a setting that the plan refuses must not stop the others.
+    # The check below shows what is still wrong.
+    steps: list[tuple[str, str, dict | None]] = []
+    if "wiki_off" in failing or "projects_off" in failing:
+        steps.append(("PATCH", base, {**({"has_wiki": False} if "wiki_off" in failing else {}),
+                                      **({"has_projects": False} if "projects_off" in failing else {})}))
+    # Secret scanning needs a public repository on a free plan: only ask for it when it is enforced.
+    if "secret_scanning" in failing and failing["secret_scanning"].enforced:
+        steps.append(("PATCH", base, {"security_and_analysis": {"secret_scanning": {"status": "enabled"}}}))
+    if "push_protection" in failing and failing["push_protection"].enforced:
+        steps.append(("PATCH", base, {"security_and_analysis": {"secret_scanning_push_protection": {"status": "enabled"}}}))
+    if "private_vulnerability_reporting" in failing and failing["private_vulnerability_reporting"].enforced:
+        steps.append(("PUT", f"{base}/private-vulnerability-reporting", None))
     if "actions_off" in failing:
-        api("PUT", f"{base}/actions/permissions", {"enabled": False})
+        steps.append(("PUT", f"{base}/actions/permissions", {"enabled": False}))
+    for method, path, body in steps:
+        try:
+            api(method, path, body) if body is not None else api(method, path)
+        except ApiError:
+            pass
     return check(owner, name, api, expect_visibility)
 
 
@@ -127,7 +133,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {error}", file=sys.stderr)
         return 1
     for row in rows:
-        print(f"{'ok  ' if row.ok else 'FAIL'}\t{row.name}\texpected {row.expected}\tactual {row.actual}")
+        label = "ok  " if row.ok else ("FAIL" if row.enforced else "skip")  # skip: not enforced for this visibility
+        print(f"{label}\t{row.name}\texpected {row.expected}\tactual {row.actual}")
     return 0 if all(r.ok for r in rows if r.enforced) else 1
 
 

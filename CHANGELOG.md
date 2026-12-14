@@ -8,7 +8,7 @@ First release.
 
 - Add `tools/Scan_History.py`: a read only scan of every file, commit message and identity of every commit, or of a working tree. Findings are `block` or `warn`. It never prints a secret, the local part of an address or a private term. Private terms come from a file outside every repository. A reviewed false positive can be allowed by line fingerprint with a written reason; identities and private terms can never be allowed.
 - Add a content gate to `tools/Safe_Push.py`. It scans every commit that a push would publish and blocks on a `block` finding.
-- Add `tools/Harden_Repo.py`: checks, and with `--apply` sets, secret scanning, push protection, private vulnerability reporting, wiki, projects and Actions. It also checks forks and collaborators. It never changes visibility.
+- Add `tools/Harden_Repo.py`: checks, and with `--apply` sets, secret scanning, push protection, private vulnerability reporting, wiki, projects and Actions. It also checks forks and collaborators. It never changes visibility. Each change is a separate call, so a setting that the plan refuses does not stop the others. Secret scanning, push protection and private vulnerability reporting are enforced only on a public repository, because they are not available on a private one on a free plan.
 - Add `templates/test_public_privacy.py`: a test for a public repository that has no private name in it.
 - Fix `identity_ok`. It approved a commit when the author name matched, even with a real email address. It also approved any email that held the text "purpleindustries". It now approves only the numeric noreply address of an approved login.
 - Check the author and the committer of every commit before a push. The gate checked only the author of the latest commit.

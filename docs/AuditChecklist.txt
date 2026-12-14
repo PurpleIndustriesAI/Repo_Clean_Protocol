@@ -46,7 +46,9 @@ Substitute <owner> and <repo>. Log every result with a timestamp.
   create the repository private, disable Actions, then:
   python tools/Safe_Push.py preflight --repo-name <Name>
   python tools/Safe_Push.py push --repo-name <Name>
-  python tools/Harden_Repo.py <owner>/<repo> --apply --expect-visibility <public|private>
+  python tools/Harden_Repo.py <owner>/<repo> --apply --expect-visibility private
+  (after the repository is public, run it again with --expect-visibility public:
+   secret scanning, push protection and vulnerability reporting need a public repo)
   fresh anonymous clone: run the tests and tools/Scan_History.py on it
   release asset: git archive --format=zip -6 --prefix=<Name>-<ver>/ <tag>
   point every local clone at the right repository

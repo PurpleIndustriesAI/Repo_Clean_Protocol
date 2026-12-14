@@ -118,9 +118,12 @@ archive name in the remediation log.
    flip visibility to public if that is the goal.
 5. Apply and check the repository settings:
    `python tools/Harden_Repo.py <owner>/<repo> --apply --expect-visibility <public|private>`.
-   It turns on secret scanning, push protection and private vulnerability
-   reporting, and turns off wiki, projects and Actions. It also checks that
-   there are no forks and that the owner is the only collaborator.
+   It turns off wiki, projects and Actions, and checks that there are no forks
+   and that the owner is the only collaborator. Secret scanning, push
+   protection and private vulnerability reporting are free only on a public
+   repository, so on a private one the tool reports them as `skip`. Run the
+   tool again right after the repository becomes public: it then turns them
+   on and enforces them.
 6. Publish the release (Git_Rules 6.5 and 9.1). Build the asset from the tag
    with `git archive --format=zip -6 --prefix=<Name>-<version>/ <tag>`. Then
    anyone can rebuild it, compare its SHA 256 with the published value and

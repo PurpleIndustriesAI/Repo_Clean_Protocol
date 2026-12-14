@@ -68,6 +68,8 @@ python tools/Scan_History.py <dir> --worktree            # files on disk
 python tools/Safe_Push.py preflight --repo-name <Name>   # identity and content gate
 python tools/Harden_Repo.py <owner>/<repo> --expect-visibility public          # check
 python tools/Harden_Repo.py <owner>/<repo> --expect-visibility public --apply  # fix
+# Secret scanning, push protection and private vulnerability reporting need a public
+# repository: on a private one they show as skip, so run the tool again after publication.
 python -m pytest tests                                   # the tools' own tests
 ```
 
