@@ -1,0 +1,70 @@
+REPO CLEAN PROTOCOL: AUDIT CHECKLIST
+Run these commands in order for every repository under audit.
+Substitute <owner> and <repo>. Log every result with a timestamp.
+
+--- IDENTITY SCAN (metadata; no clone required) ---
+  gh api "repos/<owner>/<repo>/commits?per_page=100" --paginate
+    -> collect .commit.author.email AND .commit.committer.email
+  DIRTY if: more than one unique identity, or any non noreply address.
+
+--- NAME SCAN ---
+  Required (Git_Rules 5): capitalized words joined by underscores,
+  e.g. Repo_Clean_Protocol. DIRTY if the words are joined without a
+  separator, or the name has a hyphen or a lowercase word segment.
+  python tools/Safe_Push.py check-name --repo-name <Name>
+
+--- CONTENT SCAN (working tree) ---
+  python tools/Scan_History.py <dir> --worktree
+  Private terms live in ~/.repo_clean_protocol/private_terms.txt,
+  outside every repository.
+
+--- HISTORY CONTENT SCAN (includes deleted files, messages, identities) ---
+  git clone --mirror <url> scan.git
+  python tools/Scan_History.py scan.git
+  block findings must be fixed; read every warn finding.
+
+--- CONTAINMENT (if public and dirty) ---
+  gh api -X PATCH repos/<owner>/<repo> --input body {"private":true}
+  FIRST. Before anything else.
+
+--- ARCHIVE ---
+  gh api -X PATCH repos/<owner>/<repo> --input {"name":"Dirty_Repo_Archive_<Name>_<YYYYMMDD>"}
+  gh api -X PATCH repos/<owner>/Dirty_Repo_Archive_<Name>_<YYYYMMDD> --input {"archived":true}
+
+--- CLEAN COPY ---
+  copy working tree, exclude __pycache__ node_modules dist .git
+  remediate content dirt, rotate any real secret
+  git init -b main
+  git config user.name  <approved-owner>
+  git config user.email <id>+<login>@users.noreply.github.com
+  git add -A ; conventional commit documenting why history was rebuilt
+  python tools/Scan_History.py <dir> --worktree     (no block finding)
+  copy templates/test_public_privacy.py into the project's Tests folder
+  run the test suite
+
+--- PUBLISH ---
+  create the repository private, disable Actions, then:
+  python tools/Safe_Push.py preflight --repo-name <Name>
+  python tools/Safe_Push.py push --repo-name <Name>
+  python tools/Harden_Repo.py <owner>/<repo> --apply --expect-visibility <public|private>
+  fresh anonymous clone: run the tests and tools/Scan_History.py on it
+  release asset: git archive --format=zip -6 --prefix=<Name>-<ver>/ <tag>
+  point every local clone at the right repository
+
+--- REPUBLISH ---
+  gh repo create <owner>/<Name> --private
+  gh api -X PUT repos/<owner>/<Name>/actions/permissions
+      --input {"enabled":false}          (JSON body, never -f)
+  git push --porcelain "--force-with-lease=refs/heads/main:" <url> <sha>:refs/heads/main
+  VERIFY: gh api repos/<owner>/<Name>/commits/main --jq .sha == planned sha
+  VERIFY: every remote commit author and committer is the noreply identity
+  VERIFY: private flag matches intent, then flip to public if intended
+
+--- RECEIPT ---
+  record: repo, planned sha, pushed sha, date, archive name, findings, tester
+
+--- POST CHECK ---
+  archive private+archived, new repository settings pass Harden_Repo.py,
+  the fresh anonymous clone passes tests and Scan_History.py, local clones
+  point at the right repository, no GitHub authored merge commits
+  introduced (they stamp the profile email).
