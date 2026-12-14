@@ -60,7 +60,7 @@
 <tr><td>GitHub settings</td><td><code>tools/Harden_Repo.py</code></td><td>Secret scanning, push protection and private vulnerability reporting on; wiki, projects and Actions off; no forks; the owner is the only collaborator. The first three are free only for a public repository, so on a private one they show as skip: run the tool again after publication.</td></tr>
 <tr><td>Privacy test</td><td><code>templates/test_public_privacy.py</code></td><td>Fails when personal data returns to a public repository after the clean up.</td></tr>
 <tr><td>Private terms file</td><td><code>~/.repo_clean_protocol/private_terms.txt</code></td><td>Holds the names of your own machines, drives and people. It lives outside every repository, because a guard that lists a private name publishes it.</td></tr>
-<tr><td>Reproducible release</td><td><code>git archive --format=zip -6 --prefix=&lt;Name&gt;-&lt;ver&gt;/ &lt;tag&gt;</code></td><td>Anyone can rebuild the release file, compare its SHA 256 and scan it without a download.</td></tr>
+<tr><td>Reproducible release</td><td><code>tools/Build_Release.py</code></td><td>Anyone can rebuild the release file, compare its SHA 256 and scan it without a download.</td></tr>
 </table>
 
 <h2>2. Containment comes first</h2>
@@ -96,7 +96,8 @@
 <tr><td>Archive preserved</td><td><code>gh api repos/&lt;owner&gt;/&lt;archive&gt;</code></td><td>private=true, archived=true</td></tr>
 <tr><td>Settings hardened</td><td><code>python tools/Harden_Repo.py &lt;owner&gt;/&lt;repo&gt; --expect-visibility public</code></td><td>Every line says ok</td></tr>
 <tr><td>Fresh anonymous clone is clean</td><td>Clone without credentials, run the tests and <code>tools/Scan_History.py</code></td><td>Tests pass, no block finding</td></tr>
-<tr><td>Release file is reproducible</td><td><code>git archive</code> of the tag, then <code>sha256sum</code></td><td>Equals the published SHA 256</td></tr>
+<tr><td>Release file is reproducible</td><td><code>python tools/Build_Release.py verify ...</code> on a fresh clone</td><td>Prints match; the hash equals the published SHA 256</td></tr>
+<tr><td>The same tag, another machine, another hash</td><td><code>git archive</code> follows the local line ending setting and writes other headers to a pipe</td><td>Build with <code>Build_Release.py</code>, which turns the conversion off and writes to a file</td></tr>
 </table>
 
 <h2>7. Using this protocol from any harness</h2>

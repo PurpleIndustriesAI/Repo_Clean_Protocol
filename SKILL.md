@@ -124,10 +124,13 @@ archive name in the remediation log.
    repository, so on a private one the tool reports them as `skip`. Run the
    tool again right after the repository becomes public: it then turns them
    on and enforces them.
-6. Publish the release (Git_Rules 6.5 and 9.1). Build the asset from the tag
-   with `git archive --format=zip -6 --prefix=<Name>-<version>/ <tag>`. Then
-   anyone can rebuild it, compare its SHA 256 with the published value and
-   scan it without a download. Publish the `.sha256` file next to it.
+6. Publish the release (Git_Rules 6.5 and 9.1). Tag the commit, then build the
+   asset from the tag with `python tools/Build_Release.py build --repo <dir>
+   --tag v<version> --name <Name> --out <dir>`. It writes `<Name>-<version>.zip`
+   and `<Name>-<version>.zip.sha256`. Anyone can then run `Build_Release.py verify`
+   on a fresh clone and get the same bytes. Plain `git archive` is not enough:
+   it follows the local `core.autocrlf` setting and, when written to a pipe,
+   changes the zip headers, so two machines get different hashes for one tag.
 7. Update the local clones: point each remote at the right repository (the
    archive keeps the old history, the new repository has an unrelated one) and
    record the change in the rename log.
@@ -154,7 +157,11 @@ archive name in the remediation log.
   (`Lap[t]op`) hides nothing.
 - **A release asset keeps the old content.** A zip built before the clean up is
   still downloadable from the old release. Rebuild the asset from the clean tag
-  and publish a new release. Build it with `git archive` so it can be reproduced.
+  and publish a new release. Build it with `tools/Build_Release.py` so it can be reproduced.
+- **The same tag gave a different zip on another machine.** `git archive` converts
+  line endings with `core.autocrlf` (Git for Windows sets it to true) and
+  writes different headers to a pipe than to a file. Use `Build_Release.py`, which
+  turns the conversion off and writes to a file.
 - **A scan is noisy on purpose.** Fake test values, example addresses and
   third party text in lock files will show up. Read each finding, then allow the
   harmless ones by line fingerprint with a written reason. Never lower a pattern.
@@ -171,6 +178,7 @@ archive name in the remediation log.
 | `tools/Safe_Push.py` | `check-name`, `preflight` and `push`: name, destination, identity of every commit, content gate, remote sha, receipt. Never forces. | 0 ok, 1 push failed, 2 blocked |
 | `tools/Scan_History.py` | Read only scan of every file, message and identity, or of a working tree (`--worktree`). | 0 ok, 1 findings at or above `--fail-on`, 2 usage |
 | `tools/Harden_Repo.py` | Checks GitHub settings, changes them only with `--apply`. | 0 all pass, 1 a check fails, 2 usage |
+| `tools/Build_Release.py` | `build` a release zip and its `.sha256` from a tag, `verify` that a zip equals a fresh build. | 0 ok, 1 mismatch, 2 usage |
 | `templates/test_public_privacy.py` | Test to copy into a public repository. | pass or fail |
 
 ## 8. Harness usage

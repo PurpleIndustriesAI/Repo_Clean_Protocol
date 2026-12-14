@@ -36,6 +36,7 @@ under a compliant name and a single contributor identity.
 | `tools/Safe_Push.py` | Publication gate: name, identity of every commit, content gate, remote sha, receipt |
 | `tools/Scan_History.py` | Read only scan of every file, commit message and identity (or a working tree) |
 | `tools/Harden_Repo.py` | Check or apply the GitHub settings of a public repository |
+| `tools/Build_Release.py` | Build a release zip and its checksum from a tag, and verify that a zip can be rebuilt byte for byte |
 | `templates/test_public_privacy.py` | Test to copy into a public repository so personal data cannot return |
 
 ## Install as a skill
@@ -70,6 +71,8 @@ python tools/Harden_Repo.py <owner>/<repo> --expect-visibility public          #
 python tools/Harden_Repo.py <owner>/<repo> --expect-visibility public --apply  # fix
 # Secret scanning, push protection and private vulnerability reporting need a public
 # repository: on a private one they show as skip, so run the tool again after publication.
+python tools/Build_Release.py build --repo <dir> --tag v<ver> --name <Name> --out <dir>
+python tools/Build_Release.py verify --repo <dir> --tag v<ver> --name <Name> --zip <file>
 python -m pytest tests                                   # the tools' own tests
 ```
 

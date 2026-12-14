@@ -2,6 +2,11 @@
 
 All notable changes to this repository are listed here.
 
+## 0.1.1 (2026-12-13)
+
+- Add `tools/Build_Release.py`: builds a release zip and its `.sha256` from a tag, and verifies that a zip equals a fresh build. The first release showed that plain `git archive` gave a different hash on a machine with `core.autocrlf` on, and that writing the zip to a pipe changes the headers. The tool turns the conversion off and writes to a file.
+- Fix the release instructions in `SKILL.md`, the guide and the checklist to use the tool.
+
 ## 0.1.0 (2026-12-13)
 
 First release.
