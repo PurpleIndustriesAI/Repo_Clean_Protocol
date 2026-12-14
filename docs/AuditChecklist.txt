@@ -8,7 +8,7 @@ Substitute <owner> and <repo>. Log every result with a timestamp.
   DIRTY if: more than one unique identity, or any non noreply address.
 
 --- NAME SCAN ---
-  Required (Git_Rules 5): capitalized words joined by underscores,
+  Required (naming policy): capitalized words joined by underscores,
   e.g. Repo_Clean_Protocol. DIRTY if the words are joined without a
   separator, or the name has a hyphen or a lowercase word segment.
   python tools/Safe_Push.py check-name --repo-name <Name>
@@ -22,6 +22,18 @@ Substitute <owner> and <repo>. Log every result with a timestamp.
   git clone --mirror <url> scan.git
   python tools/Scan_History.py scan.git
   block findings must be fixed; read every warn finding.
+
+--- MACHINE IDENTITY (set once per machine) ---
+  git config --global user.name  <approved-owner>
+  git config --global user.email <id>+<login>@users.noreply.github.com
+  git var GIT_AUTHOR_IDENT        (must show the noreply identity)
+
+--- CREDENTIAL HYGIENE (set once per machine) ---
+  git config --global credential.useHttpPath false
+  git config --global credential.interactive never
+  gh auth status                  (one account; log stale ones out)
+  printf "protocol=https\nhost=github.com\n" | git credential fill   (diagnose)
+  (after any rename, repoint every local clone's remote URL)
 
 --- CONTAINMENT (if public and dirty) ---
   gh api -X PATCH repos/<owner>/<repo> --input body {"private":true}

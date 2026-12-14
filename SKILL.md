@@ -25,11 +25,11 @@ A repo is DIRTY if any of the following is true:
   MACs, SSIDs, hardware serials), or private local paths
   (`C:\Users\<name>`, `/home/<name>`, data folders on a named drive), or
   security relevant details of your own machines: a device make or model, a host
-  name, a drive label (Git_Rules 2.2 and 2.3). Replace them with generic words
+  name, a drive label. Replace them with generic words
   or placeholders such as `<DATA_ROOT>`.
-- **Name violation.** A repository name must separate its words (Git_Rules 5):
-  capitalized words joined by underscores, because GitHub allows no spaces
-  (`Thunderbolt_Reliability`, `PC_Optimizer`, `Repo_Clean_Protocol`). Titles,
+- **Name violation.** A repository name must separate its words: capitalized
+  words joined by underscores, because GitHub allows no spaces
+  (`Repo_Clean_Protocol`, `Resume_Lab`, `Expedient_Employment`). Titles,
   descriptions and folder names use spaces first. Check a name with
   `python tools/Safe_Push.py check-name --repo-name <Name>`.
 
@@ -124,7 +124,7 @@ archive name in the remediation log.
    repository, so on a private one the tool reports them as `skip`. Run the
    tool again right after the repository becomes public: it then turns them
    on and enforces them.
-6. Publish the release (Git_Rules 6.5 and 9.1). Tag the commit, then build the
+6. Publish the release. Tag the commit, then build the
    asset from the tag with `python tools/Build_Release.py build --repo <dir>
    --tag v<version> --name <Name> --out <dir>`. It writes `<Name>-<version>.zip`
    and `<Name>-<version>.zip.sha256`. Anyone can then run `Build_Release.py verify`
@@ -170,6 +170,33 @@ archive name in the remediation log.
   every local clone that still points at the old repository.
 - **No `delete_repo` scope** is normal and safe. The protocol renames and archives
   instead of deleting, so it never needs the scope.
+- **Machine identity must be the noreply form before you commit.** Set the global
+  `user.name`/`user.email` to the GitHub noreply identity and verify with
+  `git var GIT_AUTHOR_IDENT` before the first commit of a clean copy. Any other
+  identity in even one commit is dirt.
+- **Identity-only dirt can be rewritten in place.** When the only problem is the
+  author/committer email (no real secrets or PII), rewrite with a filter
+  env-script and force push: `git filter-branch --env-filter ...` or
+  `git filter-repo --email-callback`, then `git push --force`. The old SHAs stay
+  reachable until GitHub garbage-collects them, so this is acceptable for
+  identity-only dirt but NEVER sufficient for real secrets — those need the full
+  contain, archive and rebuild flow of sections 2-4.
+- **Credential stores that key on the URL path cause OAuth loops after renames.**
+  After renaming a repository, every stored credential keyed to the old URL path
+  is stale. Set `credential.useHttpPath=false`, keep ONE stored github.com
+  credential (`gh auth token | git credential approve` with `protocol=https` and
+  `host=github.com`), and set `credential.interactive=never` so git fails fast
+  instead of popping a dialog on every command. Diagnose with
+  `git credential fill` and `GIT_TRACE_CREDENTIAL=1 git ls-remote`.
+- **A stale second account breaks the credential helper chain.** If a machine was
+  ever signed into another GitHub account, `gh` may resolve the wrong one. Check
+  `gh auth status`, log the stale account out (`gh auth logout -u <name>`), and
+  re-check that `gh auth token` returns the intended account's token.
+- **Agent runtimes inject `GIT_CONFIG_*` environment variables** that leak into
+  child git processes and break tests that count on a clean config. When a test
+  spawns git, scrub `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_*` and
+  `GIT_CONFIG_VALUE_*` from the child environment (or set
+  `GIT_CONFIG_GLOBAL`/`GIT_CONFIG_SYSTEM` to a known file).
 
 ## 7. Tools
 
@@ -188,8 +215,6 @@ The same SKILL.md works on every harness:
 | Harness | Route |
 | --- | --- |
 | Claude Code / ECC | Drop the folder in `.claude/skills/` or load via the skill index |
-| Command Core | Read SKILL.md into the agent context, or register as a project skill |
-| Kiro Crew | Place under `~/.codex-crew/skills/repo-clean-protocol/` |
-| Hermes | Reference in MEMORY.md or the skills directory |
 | ChatGPT / DeepSeek | Paste the SKILL.md body as project instructions |
+| Codex / other CLI agents | Place under your agent host's skills directory (for example `~/.codex/skills/repo-clean-protocol/`) |
 | Any agent | The protocol is plain text; every step is a standard git or gh api call |

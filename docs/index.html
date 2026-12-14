@@ -49,7 +49,7 @@
 <tr><th>Class</th><th>Test</th><th>Examples</th></tr>
 <tr><td>Identity violation</td><td>More than one author/committer identity in <code>git log</code>, or the one identity is not an approved noreply address</td><td>A real <code>@gmail.com</code> in a merge commit</td></tr>
 <tr><td>Content violation</td><td>Secrets or PII in any file, commit message or deleted file of any commit, or details of your own machines</td><td>API tokens, private keys, street addresses, MACs, home directory paths, a device make or model, a host name, a drive label</td></tr>
-<tr><td>Name violation</td><td>Words joined without a separator, a hyphen, or a lowercase word segment (Git_Rules 5)</td><td><code>ResumeLab</code> and <code>Resume-Lab</code> should be <code>Resume_Lab</code></td></tr>
+<tr><td>Name violation</td><td>Words joined without a separator, a hyphen, or a lowercase word segment</td><td><code>ResumeLab</code> and <code>Resume-Lab</code> should be <code>Resume_Lab</code></td></tr>
 </table>
 
 <h2>Safeguards that are proven</h2>
@@ -101,7 +101,7 @@
 </table>
 
 <h2>7. Using this protocol from any harness</h2>
-<p>The whole protocol is <code>SKILL.md</code>, plain text with standard git and GitHub CLI commands. Drop it into a Claude Code skill folder, a Command Core project skill path, Kiro Crew's skill directory, or paste it into any agent's instructions. The audit command list is in <code>docs/AuditChecklist.txt</code>.</p>
+<p>The whole protocol is <code>SKILL.md</code>, plain text with standard git and GitHub CLI commands. Drop it into your agent host's skills directory, or paste it into any agent's instructions. The audit command list is in <code>docs/AuditChecklist.txt</code>.</p>
 
 <p style="opacity:.6;font-size:.85em">Repo Clean Protocol, offline self-contained guide, no external scripts, fonts, or images.</p>
 </body>

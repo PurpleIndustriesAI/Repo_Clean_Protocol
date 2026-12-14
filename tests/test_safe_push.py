@@ -14,25 +14,30 @@ SPEC.loader.exec_module(Safe_Push)
 
 
 def test_01_naming_requires_capitalized_underscores():
-    assert Safe_Push.naming_ok("PC_Optimizer")
-    assert Safe_Push.naming_ok("Remote_Access_Core")
-    assert not Safe_Push.naming_ok("PCOptimizer")
-    assert not Safe_Push.naming_ok("pc-optimizer")
+    assert Safe_Push.naming_ok("Widget_Tester")
+    assert Safe_Push.naming_ok("Any_Capitalized_Name")
+    assert not Safe_Push.naming_ok("WidgetTester")
+    assert not Safe_Push.naming_ok("widget-tester")
 
 
-def test_02_rename_map_covers_protocol_targets():
-    assert Safe_Push.required_name("PCOptimizer") == "PC_Optimizer"
-    assert Safe_Push.required_name("RemoteAccessCore") == "Remote_Access_Core"
+def test_02_rename_map_covers_public_self_example():
     assert Safe_Push.required_name("RepoCleanProtocol") == "Repo_Clean_Protocol"
-    assert Safe_Push.required_name("Command-Core") == "Command_Core"
-    assert Safe_Push.required_name("CoreGPULab") == "Core_GPU_Lab"
-    assert Safe_Push.required_name("ThunderboltReliability") == "Thunderbolt_Reliability"
+
+
+def test_02b_private_map_file_drives_required_name_and_naming(tmp_path, monkeypatch):
+    private_map = tmp_path / "map.txt"
+    private_map.write_text("# legacy names live outside the repo\nLegacyThing=Legacy_Thing\nOldWidget=Old_Widget\n", encoding="utf-8")
+    monkeypatch.setenv("REPO_CLEAN_RENAME_MAP", str(private_map))
+    assert Safe_Push.required_name("LegacyThing") == "Legacy_Thing"
+    assert Safe_Push.required_name("LegacyThing") != "LegacyThing"
+    assert not Safe_Push.naming_ok("LegacyThing")  # a mapped legacy name is never OK as-is
+    assert Safe_Push.naming_ok("Legacy_Thing")
 
 
 def test_03_archive_prefixes_remain_valid():
-    assert Safe_Push.naming_ok("Archive_PC_Optimizer_20261206")
-    assert Safe_Push.naming_ok("Dirty_Repo_Archive_PCOptimizer20261206")
-    assert Safe_Push.naming_ok("DirtyRepoArchivePCOptimizer20261206")
+    assert Safe_Push.naming_ok("Archive_Widget_Tester_20261206")
+    assert Safe_Push.naming_ok("Dirty_Repo_Archive_WidgetTester20261206")
+    assert Safe_Push.naming_ok("DirtyRepoArchiveWidgetTester20261206")
 
 
 NOREPLY = "329276754+purpleindustriesai@users.noreply.github.com"
@@ -137,8 +142,8 @@ def test_05_force_push_always_prohibited_in_preflight_contract():
 
 
 def test_06_check_name_action_blocks_legacy():
-    assert Safe_Push.main(["check-name", "--repo-name", "PC_Optimizer"]) == 0
-    assert Safe_Push.main(["check-name", "--repo-name", "PCOptimizer"]) == 2
+    assert Safe_Push.main(["check-name", "--repo-name", "Widget_Tester"]) == 0
+    assert Safe_Push.main(["check-name", "--repo-name", "WidgetTester"]) == 2
 
 
 def test_07_policy_doc_lists_both_origin_and_github():

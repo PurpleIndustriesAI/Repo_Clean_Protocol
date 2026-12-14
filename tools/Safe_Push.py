@@ -42,15 +42,25 @@ APPROVED_LOGINS = {"purpleindustriesai"}
 NOREPLY_RE = re.compile(r"[0-9]+\+([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)@users\.noreply\.github\.com", re.IGNORECASE)
 REMOTE_RE = re.compile(r"[A-Za-z0-9][^\s\x00-\x1f]*")
 BRANCH_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/-]*")
+# Public self-example only. The owner's private legacy-name mappings live OUTSIDE
+# every repository (the same rule as private terms): ~/.repo_clean_protocol/rename_map.txt,
+# one `Old=New` per line, or the file named by REPO_CLEAN_RENAME_MAP. Publishing the
+# map would publish the private names.
 RENAME_MAP = {
-    "RemoteAccessCore": "Remote_Access_Core",
     "RepoCleanProtocol": "Repo_Clean_Protocol",
-    "CommandCore": "Command_Core",
-    "Command-Core": "Command_Core",
-    "CoreGPULab": "Core_GPU_Lab",
-    "PCOptimizer": "PC_Optimizer",
-    "ThunderboltReliability": "Thunderbolt_Reliability",
 }
+
+
+def rename_map() -> dict:
+    merged = dict(RENAME_MAP)
+    path = Path(os.environ.get("REPO_CLEAN_RENAME_MAP") or Path.home() / ".repo_clean_protocol" / "rename_map.txt")
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                old, new = line.split("=", 1)
+                merged[old.strip()] = new.strip()
+    return merged
 
 
 def run(cmd: list[str], cwd: Path | None = None) -> subprocess.CompletedProcess:
@@ -60,8 +70,8 @@ def run(cmd: list[str], cwd: Path | None = None) -> subprocess.CompletedProcess:
 def naming_ok(name: str) -> bool:
     if name.startswith(("Archive_", "Dirty_Repo_Archive_", "DirtyRepoArchive")):
         return True
-    # Legacy CamelCase / hyphenated names mapped in RENAME_MAP are never OK.
-    if name in RENAME_MAP:
+    # Legacy CamelCase / hyphenated names mapped in the rename map are never OK.
+    if name in rename_map():
         return False
     # Policy: Capitalized words separated by underscores (at least one underscore).
     if "_" not in name:
@@ -70,7 +80,7 @@ def naming_ok(name: str) -> bool:
 
 
 def required_name(name: str) -> str:
-    return RENAME_MAP.get(name, name)
+    return rename_map().get(name, name)
 
 
 def approved_noreply(email: str) -> bool:

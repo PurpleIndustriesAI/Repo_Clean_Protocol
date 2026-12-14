@@ -8,14 +8,15 @@ Capitalized words separated by underscores for both Origin and GitHub:
 
 | Previous | Required |
 | --- | --- |
-| RemoteAccessCore | Remote_Access_Core |
 | RepoCleanProtocol | Repo_Clean_Protocol |
-| CommandCore / Command-Core | Command_Core |
-| CoreGPULab | Core_GPU_Lab |
-| PCOptimizer | PC_Optimizer |
-| ThunderboltReliability | Thunderbolt_Reliability |
+| AnyCamelCaseName | Any_Camel_Case_Name |
+| Any-Hyphenated-Name | Any_Hyphenated_Name |
 
-User-facing product names keep spaces (for example `Remote Access Core`, `PC Optimizer`, `Command Core`).
+Legacy mappings for private names live in the private
+`~/.repo_clean_protocol/rename_map.txt` file (one `Old=New` per line), never in
+a public repository.
+
+User-facing product names keep spaces (for example `Repo Clean Protocol`).
 
 ## Retired repositories
 

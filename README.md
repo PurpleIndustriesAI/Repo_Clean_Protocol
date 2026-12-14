@@ -42,9 +42,19 @@ under a compliant name and a single contributor identity.
 ## Install as a skill
 
 Copy the `SKILL.md` folder into the skill directory your harness reads
-(`.claude/skills/`, `~/.codex-crew/skills/repo-clean-protocol/`, or paste the
+(`.claude/skills/`, your agent host's skills directory, or paste the
 body into project instructions). See the table at the end of `SKILL.md` for
 per harness routes.
+
+## Machine identity and credential hygiene
+
+Set the machine's global git identity to the GitHub noreply form
+(`git var GIT_AUTHOR_IDENT` must show it) before committing a clean copy.
+Keep credentials healthy: one stored github.com credential
+(`credential.useHttpPath=false`, `credential.interactive=never`), log stale
+second accounts out of `gh`, and repoint local clone remotes after renames.
+See SKILL.md §6 for the full pitfalls list, and keep legacy-name mappings in
+the private `~/.repo_clean_protocol/rename_map.txt` file, never in the repo.
 
 ## Why not just force-push the history away?
 
