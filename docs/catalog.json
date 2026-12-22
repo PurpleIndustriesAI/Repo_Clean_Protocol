@@ -1,0 +1,115 @@
+{
+  "schema": "repo_clean_doc_catalog.v1",
+  "canonical": "docs/GIT_RULES.md",
+  "author_lane": "Astra",
+  "exact_runtime_model": "unknown",
+  "independent_review": "pending",
+  "entries": [
+    {
+      "path": "README.md",
+      "title": "Start Here",
+      "category": "Overview",
+      "tags": [
+        "repo_clean",
+        "git"
+      ]
+    },
+    {
+      "path": "SKILL.md",
+      "title": "Agent Skill",
+      "category": "Operator Workflow",
+      "tags": [
+        "review",
+        "scope"
+      ]
+    },
+    {
+      "path": "docs/GIT_RULES.md",
+      "title": "Git Rules",
+      "category": "Normative Policy",
+      "tags": [
+        "git",
+        "privacy",
+        "history",
+        "provenance",
+        "releases",
+        "owner_review"
+      ]
+    },
+    {
+      "path": "docs/NAMING_AND_PUBLICATION_POLICY.md",
+      "title": "Naming and Publication",
+      "category": "Normative Policy",
+      "tags": [
+        "naming",
+        "visibility",
+        "release"
+      ]
+    },
+    {
+      "path": "docs/AuditChecklist.txt",
+      "title": "Audit Checklist",
+      "category": "Operator Workflow",
+      "tags": [
+        "git",
+        "identity",
+        "scope"
+      ]
+    },
+    {
+      "path": "docs/QWEN_4_35B.md",
+      "title": "Qwen 4 35B",
+      "category": "Operator Workflow",
+      "tags": [
+        "Qwen4",
+        "review",
+        "acceptance"
+      ]
+    },
+    {
+      "path": "docs/index.html",
+      "title": "HTML Index",
+      "category": "Navigation",
+      "tags": [
+        "navigation",
+        "toc"
+      ]
+    },
+    {
+      "path": "docs/catalog.json",
+      "title": "Document Catalog",
+      "category": "Navigation",
+      "tags": [
+        "navigation",
+        "tags"
+      ]
+    },
+    {
+      "path": "Wiki/Home.md",
+      "title": "LLM Wiki",
+      "category": "Navigation",
+      "tags": [
+        "wiki",
+        "WeKnora"
+      ]
+    },
+    {
+      "path": "Mind_Map.canvas",
+      "title": "Obsidian Mind Map",
+      "category": "Navigation",
+      "tags": [
+        "obsidian",
+        "graph"
+      ]
+    },
+    {
+      "path": "CHANGELOG.md",
+      "title": "Change Log",
+      "category": "History",
+      "tags": [
+        "history",
+        "provenance"
+      ]
+    }
+  ]
+}

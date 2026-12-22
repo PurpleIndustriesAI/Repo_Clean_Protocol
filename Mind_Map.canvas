@@ -1,0 +1,127 @@
+{
+  "nodes": [
+    {
+      "id": "1000000000000001",
+      "type": "file",
+      "file": "docs/GIT_RULES.md",
+      "x": 0,
+      "y": 0,
+      "width": 380,
+      "height": 180
+    },
+    {
+      "id": "1000000000000002",
+      "type": "file",
+      "file": "README.md",
+      "x": 420,
+      "y": 0,
+      "width": 380,
+      "height": 180
+    },
+    {
+      "id": "1000000000000003",
+      "type": "file",
+      "file": "docs/NAMING_AND_PUBLICATION_POLICY.md",
+      "x": 840,
+      "y": 0,
+      "width": 380,
+      "height": 180
+    },
+    {
+      "id": "1000000000000004",
+      "type": "file",
+      "file": "docs/AuditChecklist.txt",
+      "x": 0,
+      "y": 210,
+      "width": 380,
+      "height": 180
+    },
+    {
+      "id": "1000000000000005",
+      "type": "file",
+      "file": "SKILL.md",
+      "x": 420,
+      "y": 210,
+      "width": 380,
+      "height": 180
+    },
+    {
+      "id": "1000000000000006",
+      "type": "file",
+      "file": "docs/QWEN_4_35B.md",
+      "x": 840,
+      "y": 210,
+      "width": 380,
+      "height": 180
+    },
+    {
+      "id": "1000000000000007",
+      "type": "file",
+      "file": "docs/index.html",
+      "x": 0,
+      "y": 420,
+      "width": 380,
+      "height": 180
+    },
+    {
+      "id": "1000000000000008",
+      "type": "file",
+      "file": "Wiki/Home.md",
+      "x": 420,
+      "y": 420,
+      "width": 380,
+      "height": 180
+    }
+  ],
+  "edges": [
+    {
+      "id": "2000000000000001",
+      "fromNode": "1000000000000001",
+      "fromSide": "right",
+      "toNode": "1000000000000002",
+      "toSide": "left"
+    },
+    {
+      "id": "2000000000000002",
+      "fromNode": "1000000000000001",
+      "fromSide": "right",
+      "toNode": "1000000000000003",
+      "toSide": "left"
+    },
+    {
+      "id": "2000000000000003",
+      "fromNode": "1000000000000001",
+      "fromSide": "right",
+      "toNode": "1000000000000004",
+      "toSide": "left"
+    },
+    {
+      "id": "2000000000000004",
+      "fromNode": "1000000000000001",
+      "fromSide": "right",
+      "toNode": "1000000000000005",
+      "toSide": "left"
+    },
+    {
+      "id": "2000000000000005",
+      "fromNode": "1000000000000001",
+      "fromSide": "right",
+      "toNode": "1000000000000006",
+      "toSide": "left"
+    },
+    {
+      "id": "2000000000000006",
+      "fromNode": "1000000000000001",
+      "fromSide": "right",
+      "toNode": "1000000000000007",
+      "toSide": "left"
+    },
+    {
+      "id": "2000000000000007",
+      "fromNode": "1000000000000001",
+      "fromSide": "right",
+      "toNode": "1000000000000008",
+      "toSide": "left"
+    }
+  ]
+}

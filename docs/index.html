@@ -1,108 +1,53 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Repo Clean Protocol: Dirty Repo Cleanup Guide</title>
+<title>Repo Clean Protocol | Operator Index</title>
 <style>
-  :root { color-scheme: light dark; }
-  body { font-family: system-ui, sans-serif; max-width: 1040px; margin: 0 auto; padding: 16px 24px 64px; line-height: 1.55; }
-  body { background: #fafafa; color: #1a1a2e; }
-  @media (prefers-color-scheme: dark) { body { background: #14141f; color: #e4e4ef; } }
-  h1 { font-size: 1.7rem; margin: 0.4em 0 0.2em; }
-  h2 { border-bottom: 2px solid currentColor; padding-bottom: 4px; margin-top: 1.6em; opacity: .9; }
-  code, pre { font-family: ui-monospace, Consolas, monospace; font-size: .88em; }
-  pre { padding: 10px 14px; border-radius: 8px; overflow-x: auto; background: #ececf3; }
-  @media (prefers-color-scheme: dark) { pre { background: #23232f; } }
-  table { border-collapse: collapse; width: 100%; margin: 10px 0; }
-  th, td { border: 1px solid #bbb; padding: 6px 10px; text-align: left; vertical-align: top; }
-  @media (prefers-color-scheme: dark) { th, td { border-color: #444; } }
-  th { background: rgba(128,128,160,.15); }
-  .summary { border: 2px solid currentColor; border-radius: 10px; padding: 12px 18px; margin: 14px 0; }
-  .step-num { display: inline-block; min-width: 1.7em; font-weight: 700; }
-  .warn { font-weight: 600; }
-  svg { max-width: 100%; height: auto; }
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+body { margin: auto; max-width: 74ch; padding: 1.25rem; line-height: 1.6; }
+a { text-underline-offset: .18em; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+table { border-collapse: collapse; width: 100%; }
+td, th { padding: .45em; border-bottom: 1px solid currentColor; text-align: left; vertical-align: top; }
+th { min-width: 6em; }
+.notice { border-inline-start: .35em solid currentColor; padding-inline-start: 1em; }
 </style>
 </head>
 <body>
-<h1>Repo Clean Protocol</h1>
-<p><em>Detect, contain, archive, and republish contaminated Git repositories, without asking, without deleting anything.</em></p>
-
-<div class="summary">
-<b>Plain language summary.</b> When a Git repository is found "dirty", meaning the commit history exposes a real email address, more than one contributor identity, secrets or personal data in its files or history, or its name breaks the naming rules, this protocol fixes it in five verified steps: (1) make the repo private immediately so exposure stops, (2) rename it to a private archive so the evidence is kept forever, (3) build a sanitized copy with a fresh history under one approved identity, (4) publish it under a compliant PascalCase name with Actions off and a push that can never overwrite an existing branch, and (5) verify the result and write a receipt. Old histories are never deleted and never simply force-pushed away, because force-pushing does not actually remove old commits from GitHub.
-</div>
-
-<h2>The five steps</h2>
-<svg viewBox="0 0 1000 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five step flow: detect, contain, archive, rebuild, republish">
-  <g font-family="system-ui" font-size="15" text-anchor="middle">
-    <rect x="10"  y="40" width="170" height="60" rx="10" fill="#7c5cff" opacity="0.18"/><text x="95"  y="65" font-weight="700">1 DETECT</text><text x="95" y="87" font-size="12">scan identities,</text><text x="95" y="103" font-size="12">content, name</text>
-    <rect x="215" y="40" width="170" height="60" rx="10" fill="#e5484d" opacity="0.18"/><text x="300" y="65" font-weight="700">2 CONTAIN</text><text x="300" y="87" font-size="12">make private first,</text><text x="300" y="103" font-size="12">stop exposure now</text>
-    <rect x="420" y="40" width="170" height="60" rx="10" fill="#f5a623" opacity="0.20"/><text x="505" y="65" font-weight="700">3 ARCHIVE</text><text x="505" y="87" font-size="12">rename + archived,</text><text x="505" y="103" font-size="12">nothing deleted</text>
-    <rect x="625" y="40" width="170" height="60" rx="10" fill="#2bb3a3" opacity="0.20"/><text x="710" y="65" font-weight="700">4 REBUILD</text><text x="710" y="87" font-size="12">sanitize, fresh history,</text><text x="710" y="103" font-size="12">one identity, tests pass</text>
-    <rect x="830" y="40" width="160" height="60" rx="10" fill="#3b82f6" opacity="0.20"/><text x="910" y="65" font-weight="700">5 REPUBLISH</text><text x="910" y="87" font-size="12">lease push, verify,</text><text x="910" y="103" font-size="12">write receipt</text>
-    <g stroke="currentColor" opacity="0.5" fill="none" stroke-width="2"><path d="M180 70 H215 M385 70 H420 M590 70 H625 M795 70 H830"/><path d="M209 64 L215 70 L209 76 M414 64 L420 70 L414 76 M619 64 L625 70 L619 76 M824 64 L830 70 L824 76"/></g>
-  </g>
-</svg>
-
-<h2>1. What counts as dirty</h2>
-<table>
-<tr><th>Class</th><th>Test</th><th>Examples</th></tr>
-<tr><td>Identity violation</td><td>More than one author/committer identity in <code>git log</code>, or the one identity is not an approved noreply address</td><td>A real <code>@gmail.com</code> in a merge commit</td></tr>
-<tr><td>Content violation</td><td>Secrets or PII in any file, commit message or deleted file of any commit, or details of your own machines</td><td>API tokens, private keys, street addresses, MACs, home directory paths, a device make or model, a host name, a drive label</td></tr>
-<tr><td>Name violation</td><td>Words joined without a separator, a hyphen, or a lowercase word segment</td><td><code>ResumeLab</code> and <code>Resume-Lab</code> should be <code>Resume_Lab</code></td></tr>
-</table>
-
-<h2>Safeguards that are proven</h2>
-<table>
-<tr><th>Safeguard</th><th>Tool</th><th>What it stops</th></tr>
-<tr><td>History scan</td><td><code>tools/Scan_History.py</code></td><td>Reads every file, commit message and identity of every commit, deleted files included. A <b>block</b> finding is a real looking email, a secret, a personal path, a non noreply identity or a private term. It never prints a secret, the local part of an address or a private term.</td></tr>
-<tr><td>Content gate</td><td><code>tools/Safe_Push.py</code></td><td>Runs the scan on every commit a push would publish and blocks on a block finding. Also checks the author and the committer of every commit.</td></tr>
-<tr><td>GitHub settings</td><td><code>tools/Harden_Repo.py</code></td><td>Secret scanning, push protection and private vulnerability reporting on; wiki, projects and Actions off; no forks; the owner is the only collaborator. The first three are free only for a public repository, so on a private one they show as skip: run the tool again after publication.</td></tr>
-<tr><td>Privacy test</td><td><code>templates/test_public_privacy.py</code></td><td>Fails when personal data returns to a public repository after the clean up.</td></tr>
-<tr><td>Private terms file</td><td><code>~/.repo_clean_protocol/private_terms.txt</code></td><td>Holds the names of your own machines, drives and people. It lives outside every repository, because a guard that lists a private name publishes it.</td></tr>
-<tr><td>Reproducible release</td><td><code>tools/Build_Release.py</code></td><td>Anyone can rebuild the release file, compare its SHA 256 and scan it without a download.</td></tr>
-</table>
-
-<h2>2. Containment comes first</h2>
-<p class="warn">If the dirty repo is public, make it private immediately. A real email in a public commit is an active exposure; every minute of delay is a minute it is reachable. Containment is one API call and is fully reversible later.</p>
-
-<h2>3. Why force-push is not the fix</h2>
-<p>Force-pushing rewritten history does not remove the old commits from GitHub. They stay reachable by SHA indefinitely. The reliable remedies are: make it private (cut access), keep a preserved archive (the evidence), and publish a fresh-history copy (the clean result). Deleting a repository is the only other true removal, and it destroys evidence, so the archive step exists so deletion is never required.</p>
-
-<h2>4. The push that cannot overwrite</h2>
-<pre>git push --porcelain "--force-with-lease=refs/heads/main:" &lt;url&gt; &lt;sha&gt;:refs/heads/main</pre>
-<p>An empty expected value in the lease means the destination branch must not already exist, so a second run can never clobber someone else's branch, and a race can never destroy a just-pushed main.</p>
-
-<h2>5. Pitfalls collected from real cleanups</h2>
-<table>
-<tr><th>Pitfall</th><th>What happens</th><th>Fix</th></tr>
-<tr><td><code>gh pr merge --merge</code> on an identity sensitive repo</td><td>GitHub authors the merge commit with the account's profile email, a real address</td><td>Push linear commits; verify committer email before any GitHub authored merge</td></tr>
-<tr><td><code>-c safe.directory=*</code> on the command line</td><td>Git ignores it; on exFAT/FAT drives every operation fails with "dubious ownership" once global config is disabled</td><td>Supply a minimal global config file containing only the safe.directory setting</td></tr>
-<tr><td><code>gh api -f enabled=false</code></td><td>The value arrives as the string "false" and GitHub returns 422</td><td>Send a real JSON body via <code>--input</code></td></tr>
-<tr><td>Trusting a force-push to erase history</td><td>Old commits remain reachable by SHA forever</td><td>Private + archive + fresh republication</td></tr>
-<tr><td>A guard that lists your private terms</td><td>The guard itself publishes the terms</td><td>Keep the terms in the private file outside the repository</td></tr>
-<tr><td>An old release file</td><td>The zip built before the clean up stays downloadable from the old release</td><td>Rebuild from the clean tag and publish a new release</td></tr>
-<tr><td>Local clones of the old repository</td><td>A clone still points at the repository that now holds an unrelated history</td><td>Point each remote at the right repository and record it</td></tr>
-<tr><td>No <code>delete_repo</code> scope</td><td>Normal</td><td>Nothing: the protocol renames and archives, it never deletes</td></tr>
-</table>
-
-<h2>6. Verification checklist</h2>
-<table>
-<tr><th>Check</th><th>Command / method</th><th>Pass condition</th></tr>
-<tr><td>Remote HEAD matches plan</td><td><code>gh api repos/&lt;owner&gt;/&lt;repo&gt;/commits/main --jq .sha</code></td><td>Equals the planned SHA</td></tr>
-<tr><td>Single identity on remote</td><td>List all remote commit authors and committers</td><td>Exactly one, the approved noreply identity</td></tr>
-<tr><td>Visibility correct</td><td><code>gh api repos/&lt;owner&gt;/&lt;repo&gt; --jq .private</code></td><td>Matches intent (private first, public only after all checks pass)</td></tr>
-<tr><td>Actions disabled</td><td><code>gh api repos/&lt;owner&gt;/&lt;repo&gt;/actions/permissions --jq .enabled</code></td><td>false</td></tr>
-<tr><td>Archive preserved</td><td><code>gh api repos/&lt;owner&gt;/&lt;archive&gt;</code></td><td>private=true, archived=true</td></tr>
-<tr><td>Settings hardened</td><td><code>python tools/Harden_Repo.py &lt;owner&gt;/&lt;repo&gt; --expect-visibility public</code></td><td>Every line says ok</td></tr>
-<tr><td>Fresh anonymous clone is clean</td><td>Clone without credentials, run the tests and <code>tools/Scan_History.py</code></td><td>Tests pass, no block finding</td></tr>
-<tr><td>Release file is reproducible</td><td><code>python tools/Build_Release.py verify ...</code> on a fresh clone</td><td>Prints match; the hash equals the published SHA 256</td></tr>
-<tr><td>The same tag, another machine, another hash</td><td><code>git archive</code> follows the local line ending setting and writes other headers to a pipe</td><td>Build with <code>Build_Release.py</code>, which turns the conversion off and writes to a file</td></tr>
-</table>
-
-<h2>7. Using this protocol from any harness</h2>
-<p>The whole protocol is <code>SKILL.md</code>, plain text with standard git and GitHub CLI commands. Drop it into your agent host's skills directory, or paste it into any agent's instructions. The audit command list is in <code>docs/AuditChecklist.txt</code>.</p>
-
-<p style="opacity:.6;font-size:.85em">Repo Clean Protocol, offline self-contained guide, no external scripts, fonts, or images.</p>
+<header><h1>Repo Clean Protocol</h1>
+<p>Review Git repositories using scoped evidence. Keep private work private, verify release contents, and preserve the original state.</p></header>
+<nav aria-label="Table of contents">
+<h2>Table of contents</h2>
+<ol>
+<li><a href="#scope">Scope and authority</a></li>
+<li><a href="#gates">Independent gates</a></li>
+<li><a href="#operator">Operator checklist</a></li>
+<li><a href="#knowledge">Wiki and mind map</a></li>
+<li><a href="#history">Version and review status</a></li>
+</ol>
+</nav>
+<main>
+<section id="scope"><h2>Scope and authority</h2>
+<p class="notice"><strong>Read only audit by default.</strong> No history rewrite, force push, visibility, rights, settings change or publication is implied. The document update does not change or certify existing tools.</p>
+<p>Use the <a href="GIT_RULES.md">Git rules</a>, <a href="NAMING_AND_PUBLICATION_POLICY.md">naming and publication policy</a> and <a href="../README.md">project overview</a>. Verify the exact approved owner, repository and revision before reviewing bytes.</p>
+</section>
+<section id="gates"><h2>Independent gates</h2>
+<table><thead><tr><th scope="col">Gate</th><th scope="col">Evidence and limit</th></tr></thead><tbody>
+<tr><td>Source</td><td>Exact files reviewed and omissions known. No secret values in reporting.</td></tr>
+<tr><td>Identity</td><td>Author and committer verified separately. Preserve required upstream attribution.</td></tr>
+<tr><td>History</td><td>Authorized refs and reachable content reviewed. A current snapshot is only one scope.</td></tr>
+<tr><td>Release</td><td>Exact archive and tag, members, digests, license, acceptance and rollback.</td></tr>
+<tr><td>Settings</td><td>Effective Actions disabled verified directly. No workflows does not establish settings.</td></tr>
+</tbody></table>
+</section>
+<section id="operator"><h2>Operator checklist</h2>
+<p>Follow the <a href="AuditChecklist.txt">read only checklist</a>, <a href="../SKILL.md">agent skill</a> and <a href="QWEN_4_35B.md">Qwen 4 35B implementation guide</a>. Report unknown scope explicitly and hold consequential actions until the required evidence and authority exist.</p></section>
+<section id="knowledge"><h2>Wiki and mind map</h2>
+<p>Use the <a href="../Wiki/Home.md">plain Markdown LLM wiki</a>, <a href="../Mind_Map.canvas">Obsidian mind map</a>, and <a href="catalog.json">tagged catalog</a> to browse related work. Do not treat the wiki link as an active ingest or a hosted settings change.</p></section>
+<section id="history"><h2>Version and review status</h2>
+<p>See the <a href="../CHANGELOG.md">change log</a>. Documentation records scope and evidence; release and installation require their own acceptance.</p></section>
+</main>
 </body>
 </html>

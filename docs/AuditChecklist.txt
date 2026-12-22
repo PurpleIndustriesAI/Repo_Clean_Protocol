@@ -1,85 +1,45 @@
-REPO CLEAN PROTOCOL: AUDIT CHECKLIST
-Run these commands in order for every repository under audit.
-Substitute <owner> and <repo>. Log every result with a timestamp.
+REPO CLEAN PROTOCOL: READ ONLY AUDIT CHECKLIST
 
---- IDENTITY SCAN (metadata; no clone required) ---
-  gh api "repos/<owner>/<repo>/commits?per_page=100" --paginate
-    -> collect .commit.author.email AND .commit.committer.email
-  DIRTY if: more than one unique identity, or any non noreply address.
+Use the Git rules in GIT_RULES.md. This checklist is a review order, not permission to publish, change settings, run scripts, or collect private data.
 
---- NAME SCAN ---
-  Required (naming policy): capitalized words joined by underscores,
-  e.g. Repo_Clean_Protocol. DIRTY if the words are joined without a
-  separator, or the name has a hyphen or a lowercase word segment.
-  python tools/Safe_Push.py check-name --repo-name <Name>
+1. SCOPE AND BASE
+   Confirm provider, approved owner, stable repository ID, visibility and exact ref.
+   Record the expected commit, tree and scope. Stop if any pin differs or is unavailable.
+   Record the planned source and destination separately. Use no account data in examples.
 
---- CONTENT SCAN (working tree) ---
-  python tools/Scan_History.py <dir> --worktree
-  Private terms live in ~/.repo_clean_protocol/private_terms.txt,
-  outside every repository.
+2. SOURCE
+   Review the pinned tracked paths and exact bytes in scope; record paths and byte counts only where safe.
+   Include file names, examples, docs, configs, manifests, test fixtures and generated output.
+   Classify restricted or unknown paths and separate ordinary files, links, binaries and large file pointers.
+   Redact private values, logs, credentials, machine information, and locally configured matching terms.
+   Keep optional private term coverage explicit: reviewed, unavailable, or not in scope.
 
---- HISTORY CONTENT SCAN (includes deleted files, messages, identities) ---
-  git clone --mirror <url> scan.git
-  python tools/Scan_History.py scan.git
-  block findings must be fixed; read every warn finding.
+3. COMMIT IDENTITY AND HISTORY
+   Check author and committer separately. New owner work uses the actual account's verified noreply identity.
+   Preserve legitimate third party notices and original authorship; resolve contradictions before publishing.
+   Inventory authorized refs and reachable commits; review deleted content and commit messages where in scope.
+   Record branches, tags, archives, fork and service coverage separately. Missing data never means clear.
 
---- MACHINE IDENTITY (set once per machine) ---
-  git config --global user.name  <approved-owner>
-  git config --global user.email <id>+<login>@users.noreply.github.com
-  git var GIT_AUTHOR_IDENT        (must show the noreply identity)
+4. SUPPLY CHAIN AND RELEASES
+   Verify the pinned origin, dependency versions, licenses, redistribution rights, and current advisories.
+   Bind each inspected archive and member inventory to the approved release tag and artifact digest.
+   Review signatures where required and possible image, document or binary metadata.
+   Use separate test and rollback evidence per platform. Do not run archive content as an inspection step.
 
---- CREDENTIAL HYGIENE (set once per machine) ---
-  git config --global credential.useHttpPath false
-  git config --global credential.interactive never
-  gh auth status                  (one account; log stale ones out)
-  printf "protocol=https\nhost=github.com\n" | git credential fill   (diagnose)
-  (after any rename, repoint every local clone's remote URL)
+5. PROVIDER SETTINGS
+   Verify repository visibility and effective Actions disabled with direct permitted settings evidence.
+   Report zero workflows or runs as an observation only.
+   Report unavailable access, collaborator, and security settings separately; no review is a settings write.
 
---- CONTAINMENT (if public and dirty) ---
-  gh api -X PATCH repos/<owner>/<repo> --input body {"private":true}
-  FIRST. Before anything else.
+6. REMEDIATION AND APPROVAL
+   Hold on genuine or suspected private content, ambiguous identity, unknown scope, or harmful release input.
+   Preserve private recovery evidence and route actual credential rotation to the authorized provider operator.
+   Stage the smallest neutral change, with tests, provenance, tags, index, wiki, mind map and Qwen guide.
+   Confirm authorization separately for visibility, access, force push, history, deletion and publication.
+   Never report privacy clearance from a tool exit code or a filtered diff alone.
 
---- ARCHIVE ---
-  gh api -X PATCH repos/<owner>/<repo> --input {"name":"Dirty_Repo_Archive_<Name>_<YYYYMMDD>"}
-  gh api -X PATCH repos/<owner>/Dirty_Repo_Archive_<Name>_<YYYYMMDD> --input {"archived":true}
-
---- CLEAN COPY ---
-  copy working tree, exclude __pycache__ node_modules dist .git
-  remediate content dirt, rotate any real secret
-  git init -b main
-  git config user.name  <approved-owner>
-  git config user.email <id>+<login>@users.noreply.github.com
-  git add -A ; conventional commit documenting why history was rebuilt
-  python tools/Scan_History.py <dir> --worktree     (no block finding)
-  copy templates/test_public_privacy.py into the project's Tests folder
-  run the test suite
-
---- PUBLISH ---
-  create the repository private, disable Actions, then:
-  python tools/Safe_Push.py preflight --repo-name <Name>
-  python tools/Safe_Push.py push --repo-name <Name>
-  python tools/Harden_Repo.py <owner>/<repo> --apply --expect-visibility private
-  (after the repository is public, run it again with --expect-visibility public:
-   secret scanning, push protection and vulnerability reporting need a public repo)
-  fresh anonymous clone: run the tests and tools/Scan_History.py on it
-  release asset: python tools/Build_Release.py build --repo <dir> --tag v<ver> --name <Name> --out <dir>
-  fresh clone: python tools/Build_Release.py verify --repo <dir> --tag v<ver> --name <Name> --zip <file>
-  point every local clone at the right repository
-
---- REPUBLISH ---
-  gh repo create <owner>/<Name> --private
-  gh api -X PUT repos/<owner>/<Name>/actions/permissions
-      --input {"enabled":false}          (JSON body, never -f)
-  git push --porcelain "--force-with-lease=refs/heads/main:" <url> <sha>:refs/heads/main
-  VERIFY: gh api repos/<owner>/<Name>/commits/main --jq .sha == planned sha
-  VERIFY: every remote commit author and committer is the noreply identity
-  VERIFY: private flag matches intent, then flip to public if intended
-
---- RECEIPT ---
-  record: repo, planned sha, pushed sha, date, archive name, findings, tester
-
---- POST CHECK ---
-  archive private+archived, new repository settings pass Harden_Repo.py,
-  the fresh anonymous clone passes tests and Scan_History.py, local clones
-  point at the right repository, no GitHub authored merge commits
-  introduced (they stamp the profile email).
+7. ACCEPTANCE
+   Check exact candidate bytes, scope, intended destination, and permitted effective settings before publishing.
+   Where approved, read back exact remote refs, tags and released asset bytes after the action.
+   Record status, scoped counts, unknowns, artifact digests, actor role and review date. No private identifiers in public receipts.
+   Report remaining holds and the next authorized step. Do not present draft, remote, release or install as interchangeable.
