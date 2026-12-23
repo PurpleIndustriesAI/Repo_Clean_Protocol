@@ -21,6 +21,8 @@ Give the model a sanitized task summary, allowed operation, pinned repository an
 6. Report deterministic file and artifact digests, actual test evidence, source scope and limitations. State the authoring model from actual runtime metadata if verified; otherwise leave the exact model `unknown`. Keep author and reviewer fields separate.
 7. Hand over the exact candidate for independent validation. Do not publish or change state on behalf of a source reviewer. A deployment operator must verify remote bytes and target behavior after its own authorized action.
 
+For tool selection and deterministic skill and Rust validation fixtures, follow the [validator inventory](VALIDATOR_INVENTORY.md). Record the exact public source pin, local artifact evidence and execution receipt separately.
+
 ## Expected output
 
 Use a short fact table and one sentence per blocker: category, actual evidence, missing proof and next permitted step. An example: “Settings: unknown. The workflow tree is empty; the approved provider settings read is still needed before a ref update.”

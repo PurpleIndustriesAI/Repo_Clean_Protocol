@@ -14,6 +14,7 @@ Canonical source: [Git rules](../docs/GIT_RULES.md). This Markdown page uses ord
 | Privacy and historical coverage | [Data minimization](../docs/GIT_RULES.md#data-minimization-and-privacy), [immutable source](../docs/GIT_RULES.md#immutable-source-and-historical-coverage) | privacy, history |
 | Naming, assets and release | [Publication policy](../docs/NAMING_AND_PUBLICATION_POLICY.md), [release and rollback](../docs/GIT_RULES.md#release-and-rollback) | release, license |
 | Provider settings and safe holds | [Actions settings](../docs/GIT_RULES.md#actions-and-repository-settings), [audit checklist](../docs/AuditChecklist.txt) | actions, scope |
+| Skill and Rust validation | [Validator inventory](../docs/VALIDATOR_INVENTORY.md) | validation, offline |
 | Automated review boundary | [Skill](../SKILL.md), [Qwen 4 35B guide](../docs/QWEN_4_35B.md) | review, Qwen4 |
 
 Navigation: [HTML index](../docs/index.html) · [Catalog](../docs/catalog.json) · [Obsidian mind map](../Mind_Map.canvas).

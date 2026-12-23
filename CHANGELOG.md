@@ -4,6 +4,7 @@
 
 - Add the [current Git rules](docs/GIT_RULES.md), read only checklist, indexed guides, and a Qwen 4 35B review workflow.
 - Separate source evidence, history, release bytes, settings, and authorization. Existing tool code and release artifacts are unchanged.
+- Add a source pinned validator inventory with skill metadata checks, Rust tool research boundaries, offline review requirements and explicit runtime evidence gaps.
 - Remove superseded operational instructions from the current docs. Historical behavior below is not an execution guide or a current tool validation.
 
 ## 0.1.2

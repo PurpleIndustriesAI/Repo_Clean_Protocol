@@ -33,4 +33,6 @@ Stage only intended paths, pin dependencies, preserve notices, and test in an is
 
 Only authorized changes may advance through independent review to the destination. Recheck the exact expected parent and provider settings before writing, then read back the remote ref and any approved release bytes independently. A staged patch, accepted handoff, successful write, verified remote ref, published release, and native install are distinct results. Stop when evidence or scope is unavailable, preserving the last safe state and the next reversible step.
 
+For skill format or Rust validation, consult the [validator inventory](docs/VALIDATOR_INVENTORY.md). Review source and provenance before any separately authorized local execution; no background installation or external validation follows from this skill.
+
 See the [operator index](docs/index.html), [Qwen 4 35B guide](docs/QWEN_4_35B.md), and [LLM wiki](Wiki/Home.md).

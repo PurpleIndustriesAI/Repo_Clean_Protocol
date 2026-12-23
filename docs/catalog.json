@@ -67,6 +67,19 @@
       ]
     },
     {
+      "path": "docs/VALIDATOR_INVENTORY.md",
+      "title": "Validator Inventory",
+      "category": "Operator Workflow",
+      "tags": [
+        "validation",
+        "agent_skills",
+        "rust",
+        "provenance",
+        "offline",
+        "privacy"
+      ]
+    },
+    {
       "path": "docs/index.html",
       "title": "HTML Index",
       "category": "Navigation",

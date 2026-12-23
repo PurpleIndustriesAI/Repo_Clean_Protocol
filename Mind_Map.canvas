@@ -71,6 +71,15 @@
       "y": 420,
       "width": 380,
       "height": 180
+    },
+    {
+      "id": "1000000000000009",
+      "type": "file",
+      "file": "docs/VALIDATOR_INVENTORY.md",
+      "x": 840,
+      "y": 420,
+      "width": 380,
+      "height": 180
     }
   ],
   "edges": [
@@ -121,6 +130,13 @@
       "fromNode": "1000000000000001",
       "fromSide": "right",
       "toNode": "1000000000000008",
+      "toSide": "left"
+    },
+    {
+      "id": "2000000000000008",
+      "fromNode": "1000000000000001",
+      "fromSide": "right",
+      "toNode": "1000000000000009",
       "toSide": "left"
     }
   ]

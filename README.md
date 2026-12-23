@@ -20,6 +20,7 @@ An evidence first guide to reviewing, repairing, and publishing Git repositories
 | [Agent skill](SKILL.md) | Review workflow for a human or an agent |
 | [Qwen 4 35B guide](docs/QWEN_4_35B.md) | Step by step implementation and review contract |
 | [LLM wiki](Wiki/Home.md), [mind map](Mind_Map.canvas), [catalog](docs/catalog.json) | Categorized navigation and indexed references |
+| [Validator inventory](docs/VALIDATOR_INVENTORY.md) | Exact public tool source pins, safe local validation and research limits |
 | [Change log](CHANGELOG.md) | Historical releases and unreleased notes |
 
 ## Tool status
