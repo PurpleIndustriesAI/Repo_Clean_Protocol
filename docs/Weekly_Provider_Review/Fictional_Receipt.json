@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "source_of_truth": "github",
+  "comparison": "unknown",
+  "providers": [
+    {
+      "source": "github",
+      "receipt_kind": "authorized_metadata",
+      "observed_at_utc": "2000-01-01T00:00:00Z",
+      "reference": "EXAMPLE_BRANCH",
+      "commit": "1111111111111111111111111111111111111111",
+      "tree": "2222222222222222222222222222222222222222",
+      "visibility": "private",
+      "coverage": {
+        "source": "reviewed",
+        "reachable_history": "unknown",
+        "identity": "unknown",
+        "release_assets": "unknown",
+        "issues_and_prs": "unknown",
+        "published_pages": "unknown",
+        "large_objects": "unknown",
+        "access_settings": "unknown",
+        "actions_setting": "unknown",
+        "advisories": "unknown"
+      },
+      "result": "unknown"
+    },
+    {
+      "source": "origin",
+      "receipt_kind": "unavailable",
+      "observed_at_utc": null,
+      "reference": null,
+      "commit": null,
+      "tree": null,
+      "visibility": "unknown",
+      "coverage": {
+        "source": "unknown",
+        "reachable_history": "unknown",
+        "identity": "unknown",
+        "release_assets": "unknown",
+        "issues_and_prs": "unknown",
+        "published_pages": "unknown",
+        "large_objects": "unknown",
+        "access_settings": "unknown",
+        "actions_setting": "unknown",
+        "advisories": "unknown"
+      },
+      "result": "unknown"
+    }
+  ]
+}
