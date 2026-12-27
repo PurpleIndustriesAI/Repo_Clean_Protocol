@@ -1,0 +1,324 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Redacted fictional provider review receipt",
+  "description": "Fictional public example only. No real repository, account, path, secret or private receipt data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source_of_truth",
+    "comparison",
+    "providers"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "source_of_truth": {
+      "enum": [
+        "github",
+        "origin",
+        "unknown"
+      ]
+    },
+    "comparison": {
+      "enum": [
+        "matching_pins_only",
+        "different_pins",
+        "unknown"
+      ]
+    },
+    "providers": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "receipt_kind",
+          "observed_at_utc",
+          "reference",
+          "commit",
+          "tree",
+          "visibility",
+          "coverage",
+          "result"
+        ],
+        "properties": {
+          "source": {
+            "enum": [
+              "github",
+              "origin"
+            ]
+          },
+          "receipt_kind": {
+            "enum": [
+              "authorized_metadata",
+              "owner_supplied_redacted",
+              "unavailable"
+            ]
+          },
+          "observed_at_utc": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^EXAMPLE_[A-Z0-9]{1,32}$"
+          },
+          "commit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "tree": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "visibility": {
+            "enum": [
+              "private",
+              "public",
+              "unknown"
+            ]
+          },
+          "coverage": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source",
+              "reachable_history",
+              "identity",
+              "release_assets",
+              "issues_and_prs",
+              "published_pages",
+              "large_objects",
+              "access_settings",
+              "actions_setting",
+              "advisories"
+            ],
+            "properties": {
+              "source": {
+                "enum": [
+                  "reviewed",
+                  "unknown",
+                  "not_applicable"
+                ]
+              },
+              "reachable_history": {
+                "enum": [
+                  "reviewed",
+                  "unknown",
+                  "not_applicable"
+                ]
+              },
+              "identity": {
+                "enum": [
+                  "reviewed",
+                  "unknown",
+                  "not_applicable"
+                ]
+              },
+              "release_assets": {
+                "enum": [
+                  "reviewed",
+                  "unknown",
+                  "not_applicable"
+                ]
+              },
+              "issues_and_prs": {
+                "enum": [
+                  "reviewed",
+                  "unknown",
+                  "not_applicable"
+                ]
+              },
+              "published_pages": {
+                "enum": [
+                  "reviewed",
+                  "unknown",
+                  "not_applicable"
+                ]
+              },
+              "large_objects": {
+                "enum": [
+                  "reviewed",
+                  "unknown",
+                  "not_applicable"
+                ]
+              },
+              "access_settings": {
+                "enum": [
+                  "reviewed",
+                  "unknown",
+                  "not_applicable"
+                ]
+              },
+              "actions_setting": {
+                "enum": [
+                  "reviewed",
+                  "unknown",
+                  "not_applicable"
+                ]
+              },
+              "advisories": {
+                "enum": [
+                  "reviewed",
+                  "unknown",
+                  "not_applicable"
+                ]
+              }
+            }
+          },
+          "result": {
+            "enum": [
+              "observed_pass",
+              "hold",
+              "unknown"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "receipt_kind": {
+                  "const": "unavailable"
+                }
+              },
+              "required": [
+                "receipt_kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "observed_at_utc": {
+                  "const": null
+                },
+                "reference": {
+                  "const": null
+                },
+                "commit": {
+                  "const": null
+                },
+                "tree": {
+                  "const": null
+                },
+                "visibility": {
+                  "const": "unknown"
+                },
+                "coverage": {
+                  "properties": {
+                    "source": {
+                      "const": "unknown"
+                    },
+                    "reachable_history": {
+                      "const": "unknown"
+                    },
+                    "identity": {
+                      "const": "unknown"
+                    },
+                    "release_assets": {
+                      "const": "unknown"
+                    },
+                    "issues_and_prs": {
+                      "const": "unknown"
+                    },
+                    "published_pages": {
+                      "const": "unknown"
+                    },
+                    "large_objects": {
+                      "const": "unknown"
+                    },
+                    "access_settings": {
+                      "const": "unknown"
+                    },
+                    "actions_setting": {
+                      "const": "unknown"
+                    },
+                    "advisories": {
+                      "const": "unknown"
+                    }
+                  }
+                },
+                "result": {
+                  "const": "unknown"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "allOf": [
+        {
+          "contains": {
+            "properties": {
+              "source": {
+                "const": "github"
+              }
+            },
+            "required": [
+              "source"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "source": {
+                "const": "origin"
+              }
+            },
+            "required": [
+              "source"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "providers": {
+            "contains": {
+              "properties": {
+                "receipt_kind": {
+                  "const": "unavailable"
+                }
+              },
+              "required": [
+                "receipt_kind"
+              ]
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "comparison": {
+            "const": "unknown"
+          }
+        }
+      }
+    }
+  ]
+}
