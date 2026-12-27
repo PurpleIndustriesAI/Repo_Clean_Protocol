@@ -1,0 +1,33 @@
+{
+  "title": "Weekly Provider Review",
+  "tags": [
+    "weekly",
+    "github",
+    "origin",
+    "privacy",
+    "security",
+    "mirror",
+    "provenance"
+  ],
+  "status": "proposal",
+  "entries": [
+    {
+      "path": "README.md"
+    },
+    {
+      "path": "Receipt_Schema.json"
+    },
+    {
+      "path": "Fictional_Receipt.json"
+    },
+    {
+      "path": "Qwen4_35B.md"
+    },
+    {
+      "path": "Wiki.md"
+    },
+    {
+      "path": "Mind_Map.md"
+    }
+  ]
+}
