@@ -17,6 +17,7 @@ An evidence first guide to reviewing, repairing, and publishing Git repositories
 | [Git rules](docs/GIT_RULES.md) | Scope, identity, privacy, repository changes, and release gates |
 | [Naming and publication policy](docs/NAMING_AND_PUBLICATION_POLICY.md) | Repo names, private destinations, and release evidence |
 | [Audit checklist](docs/AuditChecklist.txt) | Read only stage sequence and stopping conditions |
+| [Weekly provider review](docs/Weekly_Provider_Review/README.md) | Redacted GitHub review and owner supplied Origin mirror evidence |
 | [Agent skill](SKILL.md) | Review workflow for a human or an agent |
 | [Qwen 4 35B guide](docs/QWEN_4_35B.md) | Step by step implementation and review contract |
 | [LLM wiki](Wiki/Home.md), [mind map](Mind_Map.canvas), [catalog](docs/catalog.json) | Categorized navigation and indexed references |
